@@ -1,0 +1,679 @@
+:root {
+  color-scheme: light;
+  --ink: #30251f;
+  --ink-soft: #5f4b3d;
+  --paper: #fff8e6;
+  --paper-shadow: #e9d6af;
+  --page: #f0e3c9;
+  --green: #285344;
+  --red: #8e372d;
+  --gold: #efb653;
+  --line: #503a2e;
+  --market-art: url("./assets/images/market-bg.png");
+  --ama-art: url("./assets/images/ama-walk.png");
+  --ougao-art: none;
+  --paper-texture: repeating-linear-gradient(112deg, transparent 0 4px, #62472a06 4px 5px, transparent 5px 10px);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  line-height: 1.55;
+  background: var(--page);
+  color: var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-inline-size: 0;
+  min-block-size: 100vh;
+  background:
+    var(--paper-texture),
+    radial-gradient(ellipse at 50% 0%, #fff8e9 0%, transparent 68%),
+    var(--page);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+}
+
+button {
+  min-block-size: 3rem;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.8rem 0.65rem 0.85rem 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--line);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+button:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+
+#game-app {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1rem;
+  inline-size: min(100%, 65rem);
+  margin-inline: auto;
+  padding: clamp(0.65rem, 3vw, 2rem);
+  padding-block-end: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.screen {
+  inline-size: 100%;
+}
+
+.screen--start,
+.screen--result {
+  margin-block-start: clamp(0rem, 5vh, 3.5rem);
+  padding: clamp(0.85rem, 3.5vw, 2.75rem);
+  border: 2px solid var(--line);
+  border-radius: 1.55rem 1.15rem 1.7rem 1.25rem;
+  background: var(--paper-texture), var(--paper);
+  box-shadow: 0 6px 0 var(--paper-shadow), 0 16px 36px #503a2e18;
+}
+
+.screen--start {
+  display: grid;
+  grid-template-areas:
+    "title"
+    "art"
+    "intro"
+    "help"
+    "difficulty"
+    "guide"
+    "notice";
+  gap: 0.75rem;
+}
+
+.screen--start::before {
+  grid-area: art;
+  display: block;
+  min-block-size: clamp(8rem, 23vh, 15rem);
+  border: 2px solid var(--line);
+  border-radius: 1rem 0.8rem 1.1rem 0.7rem;
+  background: var(--market-art) center 52% / cover no-repeat, var(--paper-shadow);
+  content: "";
+}
+
+#game-title {
+  grid-area: title;
+  color: var(--green);
+  font-size: clamp(1.85rem, 5.7vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.17;
+  text-wrap: balance;
+}
+
+.intro {
+  grid-area: intro;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+#control-help {
+  grid-area: help;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.difficulty-picker {
+  grid-area: difficulty;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.difficulty-picker legend {
+  margin-block-end: 0.4rem;
+  padding: 0;
+  font-weight: 800;
+}
+
+#guide-button {
+  grid-area: guide;
+  justify-self: stretch;
+}
+
+.guide-dialog h3 {
+  margin: 0 0 0.35rem;
+  color: var(--green);
+  font-size: 1.05rem;
+}
+
+.guide-items {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-items li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  min-block-size: 2.8rem;
+  gap: 0.6rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.5rem;
+  background: #fff1cf;
+}
+
+.guide-items img {
+  inline-size: 100%;
+  block-size: 2.5rem;
+  object-fit: contain;
+}
+
+.guide-note {
+  margin-block-start: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.guide-dialog form button {
+  inline-size: 100%;
+}
+
+.screen--start noscript {
+  grid-area: notice;
+}
+
+[data-difficulty="easy"],
+#retry,
+#event-continue {
+  background: var(--green);
+  color: #fffaf1;
+}
+
+[data-difficulty="hard"] {
+  background: var(--red);
+  color: #fffaf1;
+}
+
+@media (min-width: 46rem) {
+  .screen--start {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    grid-template-areas:
+      "title art"
+      "intro art"
+      "help art"
+      "difficulty art"
+      "guide art"
+      "notice art";
+    align-content: center;
+    column-gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+
+  .screen--start::before {
+    min-block-size: 25rem;
+  }
+
+  #game-title {
+    align-self: end;
+  }
+
+  .difficulty-picker {
+    align-self: start;
+  }
+}
+
+.screen--play,
+.screen--result {
+  max-inline-size: 43rem;
+}
+
+.screen--play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+#play-heading {
+  color: var(--green);
+  font-size: clamp(1rem, 4vw, 1.4rem);
+}
+
+.game-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+.game-stats,
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.game-stats dt,
+.result-stats dt,
+.progress-display label,
+.cat-warning label {
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.game-stats dd,
+.result-stats dd {
+  color: var(--green);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.progress-display,
+.cat-warning {
+  display: grid;
+  gap: 0.2rem;
+}
+
+progress {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 0.65rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper-shadow);
+  color: var(--green);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--paper-shadow);
+}
+
+progress::-webkit-progress-value {
+  background: var(--green);
+}
+
+progress::-moz-progress-bar {
+  background: var(--green);
+}
+
+#cat-alert-meter::-webkit-progress-value {
+  background: var(--red);
+}
+
+#cat-alert-meter::-moz-progress-bar {
+  background: var(--red);
+}
+
+.game-road {
+  --lane-left: 16.6667%;
+  --lane-center: 50%;
+  --lane-right: 83.3333%;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  grid-row: 3;
+  grid-column: 1;
+  block-size: clamp(14rem, 57vh, 36rem);
+  block-size: clamp(14rem, 57svh, 36rem);
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 0.9rem 0.7rem 1rem 0.8rem;
+  background: #95806a;
+}
+
+.game-road::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #37261b00 25%, #37261b50 100%),
+    var(--market-art) center var(--road-pan, 100%) / cover no-repeat;
+  /* Match the map's 936 x 1664 aspect ratio and keep extra height on narrow screens. */
+  background-size: auto, auto max(145%, calc(100cqw * 1.77778));
+  content: "";
+}
+
+.lane-guides,
+.road-objects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lane {
+  position: absolute;
+  inset-block: 18% 0;
+  inline-size: calc(100% / 3);
+  border-inline-end: 2px dashed #fff5d59e;
+}
+
+.lane[data-lane="left"] {
+  inset-inline-start: 0;
+}
+
+.lane[data-lane="center"] {
+  inset-inline-start: calc(100% / 3);
+}
+
+.lane[data-lane="right"] {
+  inset-inline-end: 0;
+  border-inline-end: 0;
+}
+
+.lane.is-danger,
+.lane[data-warning="true"] {
+  border: 3px solid #ffdf8e;
+  background: repeating-linear-gradient(-45deg, #9d3029b8 0 0.55rem, #392b2633 0.55rem 1.1rem);
+}
+
+.player-group,
+.road-object {
+  --lane-x: var(--lane-center);
+  position: absolute;
+  inset-inline-start: var(--lane-x);
+  transform: translateX(-50%);
+}
+
+.player-group[data-lane="left"],
+.road-object[data-lane="left"] {
+  --lane-x: var(--lane-left);
+}
+
+.player-group[data-lane="right"],
+.road-object[data-lane="right"] {
+  --lane-x: var(--lane-right);
+}
+
+.player-group {
+  inset-block-end: 8%;
+  z-index: 2;
+  inline-size: clamp(4.6rem, 30%, 9rem);
+  block-size: clamp(4rem, 25%, 7.6rem);
+  transition: inset-inline-start 130ms ease-out;
+  pointer-events: none;
+}
+
+.player-ama,
+.player-ougao {
+  position: absolute;
+  inset-block-end: 0;
+  background-position: center bottom;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.player-ama {
+  inset-inline-start: 0;
+  inline-size: 70%;
+  block-size: 100%;
+  background-image: var(--ama-art);
+}
+
+.player-ougao {
+  inset-inline-end: 0;
+  inline-size: 52%;
+  block-size: 48%;
+  background-image: var(--ougao-art);
+}
+
+.player-leash {
+  position: absolute;
+  inset-inline-start: 46%;
+  inset-block-end: 35%;
+  inline-size: 24%;
+  border-block-start: 2px solid var(--ink);
+  transform: rotate(22deg);
+  transform-origin: left center;
+}
+
+#player-fall {
+  position: absolute;
+  /* Offset the original image's uneven transparent margins. */
+  inset-inline-start: 4%;
+  inset-block-end: -8%;
+  inline-size: 100%;
+  block-size: 114%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.player-group:has(#player-fall:not([hidden])) > span {
+  visibility: hidden;
+}
+
+.road-object {
+  inset-block-start: var(--object-y, 0%);
+  inline-size: min(25%, 6rem);
+  text-align: center;
+}
+
+.road-warning,
+.game-feedback {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.road-warning:not(:empty),
+.game-feedback:not(:empty) {
+  position: relative;
+  z-index: 3;
+  grid-row: 3;
+  grid-column: 1;
+  justify-self: center;
+  align-self: start;
+  max-inline-size: calc(100% - 1rem);
+  margin: 0.45rem;
+  pointer-events: none;
+  inline-size: auto;
+  block-size: auto;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.5rem;
+  overflow: visible;
+  clip-path: none;
+  font-weight: 800;
+}
+
+.road-warning:not(:empty) {
+  background: var(--red);
+  color: #fffaf1;
+}
+
+.game-feedback:not(:empty) {
+  align-self: end;
+  background: var(--paper);
+  color: var(--green);
+}
+
+.move-controls,
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.move-controls button {
+  min-block-size: 3rem;
+  background: var(--gold);
+}
+
+.event-dialog {
+  inline-size: min(calc(100% - 1.25rem), 33rem);
+  max-block-size: calc(100vh - 1.25rem);
+  max-block-size: calc(100dvh - 1.25rem);
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+  overflow: auto;
+  border: 2px solid var(--line);
+  border-radius: 1.1rem 0.85rem 1.15rem 0.9rem;
+  background: var(--paper-texture), var(--paper);
+  box-shadow: 0 5px 0 var(--paper-shadow);
+  color: var(--ink);
+}
+
+.event-dialog[open] {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.event-dialog::backdrop {
+  background: #2c211cbd;
+}
+
+.event-dialog h2,
+.screen--result h2 {
+  color: var(--green);
+  font-size: clamp(1.35rem, 5vw, 2.1rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.event-image {
+  inline-size: 100%;
+  max-block-size: min(34vh, 17rem);
+  object-fit: contain;
+  border-radius: 0.65rem;
+  background: #efdfbd;
+}
+
+.cat-warning {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fff1cf;
+}
+
+#cat-alert-status {
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.event-choices {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.event-choices:empty {
+  display: none;
+}
+
+.event-choices button {
+  text-align: start;
+}
+
+.screen--result {
+  display: grid;
+  gap: 1rem;
+}
+
+#result-fall {
+  justify-self: center;
+  inline-size: min(100%, 11rem);
+  block-size: auto;
+}
+
+.result-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.result-stats > div {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+#result-description {
+  color: var(--ink-soft);
+}
+
+#sound-toggle {
+  justify-self: end;
+}
+
+#sound-toggle[aria-pressed="true"] {
+  background: var(--paper-shadow);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-height: 34rem) {
+  .game-road {
+    block-size: clamp(10rem, 53vh, 14rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-group {
+    transition: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
+

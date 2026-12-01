@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="扮演黑色臺灣犬歐告，帶阿嬤平安走出菜市場。">
+  <title>歐告帶阿嬤逛市場</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./js/levels.js"></script>
+  <script defer src="./js/events.js"></script>
+  <script defer src="./js/game.js"></script>
+</head>
+<body>
+  <main id="game-app">
+    <section id="start-screen" class="screen screen--start" aria-labelledby="game-title">
+      <h1 id="game-title">歐告帶阿嬤逛市場</h1>
+      <p class="intro">
+        你現在是歐告。<br>
+        請帶阿嬤平安走出菜市場。<br>
+        左右移動，撿東西，記得看路。
+      </p>
+      <p id="control-help">電腦按 ← 和 → 換線，手機點畫面下方的「往左」或「往右」。</p>
+      <fieldset class="difficulty-picker" aria-describedby="control-help">
+        <legend>選擇難度</legend>
+        <button type="button" data-difficulty="easy">簡易</button>
+        <button type="button" data-difficulty="hard">極難</button>
+      </fieldset>
+      <button id="guide-button" type="button" aria-haspopup="dialog">玩法介紹</button>
+      <noscript>請啟用 JavaScript 以開始遊戲。</noscript>
+    </section>
+
+    <dialog id="guide-dialog" class="event-dialog guide-dialog" aria-labelledby="guide-title">
+      <h2 id="guide-title" tabindex="-1">玩法介紹</h2>
+      <p>歐告和阿嬤會自動往前走。電腦按 ←／→，手機點「往左」或「往右」，帶阿嬤平安走到市場出口。</p>
+      <section aria-labelledby="guide-dodge">
+        <h3 id="guide-dodge">要閃開</h3>
+        <ul class="guide-items">
+          <li><img src="./assets/images/basket.png" alt=""><span><strong>紅菜籃</strong></span></li>
+          <li><img src="./assets/images/stone.png" alt=""><span><strong>有眼睛的石頭（俗投）</strong></span></li>
+          <li><img src="./assets/images/scooter.png" alt=""><span><strong>機車</strong>　出現警示時，立刻換到其他線。撞到會直接結束。</span></li>
+        </ul>
+        <p class="guide-note">撞到菜籃或石頭會跌倒，跌倒 3 次就結束。</p>
+      </section>
+      <section aria-labelledby="guide-pickup">
+        <h3 id="guide-pickup">可以撿</h3>
+        <ul class="guide-items">
+          <li><img src="./assets/images/greens.png" alt=""><span><strong>青菜</strong>　+20 分</span></li>
+          <li><img src="./assets/images/puffed-rice.png" alt=""><span><strong>磅米芳（米香）</strong>　+30 分</span></li>
+        </ul>
+        <p class="guide-note">換到物品所在的線，經過時會自動撿起。</p>
+      </section>
+      <section aria-labelledby="guide-encounters">
+        <h3 id="guide-encounters">途中會遇到</h3>
+        <ul class="guide-items">
+          <li><img src="./assets/images/sleepy-cat.png" alt=""><span><strong>睡咪</strong>　可路過或靠近聞。聞的時候要在警戒條滿前收手或偷舔，條滿就直接輸。</span></li>
+          <li><img src="./assets/images/rival-grandpa.png" alt=""><span><strong>阿嬤的仇人</strong>　會主動搭話，幫阿嬤選一句回覆。</span></li>
+        </ul>
+      </section>
+      <form method="dialog"><button type="submit">返回開始畫面</button></form>
+    </dialog>
+
+    <section id="play-screen" class="screen screen--play" aria-labelledby="play-heading" hidden>
+      <h2 id="play-heading" tabindex="-1">市場路上</h2>
+      <header class="game-hud">
+        <dl class="game-stats">
+          <div>
+            <dt>分數</dt>
+            <dd id="score">0</dd>
+          </div>
+          <div>
+            <dt>剩餘跌倒機會</dt>
+            <dd id="falls-remaining">3</dd>
+          </div>
+        </dl>
+        <div class="progress-display">
+          <label for="market-progress">市場進度</label>
+          <progress id="market-progress" max="100" value="0">0%</progress>
+        </div>
+      </header>
+
+      <div id="game-road" class="game-road" aria-describedby="road-help">
+        <p id="road-help" class="visually-hidden">市場共有左、中、右三條路線。</p>
+        <div id="lane-guides" class="lane-guides" aria-hidden="true">
+          <div class="lane" data-lane="left"></div>
+          <div class="lane" data-lane="center"></div>
+          <div class="lane" data-lane="right"></div>
+        </div>
+        <div id="road-objects" class="road-objects" aria-hidden="true"></div>
+        <div id="player-group" class="player-group" data-lane="center" aria-hidden="true">
+          <span class="player-ama"></span>
+          <span class="player-leash"></span>
+          <span class="player-ougao"></span>
+          <img id="player-fall" src="./assets/images/ama-fall.webp" alt="" hidden>
+        </div>
+      </div>
+
+      <p id="road-warning" class="road-warning" role="alert"></p>
+      <p id="game-feedback" class="game-feedback" role="status"></p>
+      <div id="move-controls" class="move-controls" role="group" aria-label="左右換線">
+        <button id="move-left" type="button" data-move="left"><span aria-hidden="true">←</span> 往左</button>
+        <button id="move-right" type="button" data-move="right"><span aria-hidden="true">→</span> 往右</button>
+      </div>
+    </section>
+
+    <dialog id="event-dialog" class="event-dialog" aria-labelledby="event-title" aria-describedby="event-text">
+      <h2 id="event-title" tabindex="-1">市場事件</h2>
+      <img id="event-image" class="event-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" hidden>
+      <p id="event-text"></p>
+      <div id="cat-warning" class="cat-warning" hidden>
+        <label for="cat-alert-meter">睡咪警戒</label>
+        <progress id="cat-alert-meter" max="100" value="0">0%</progress>
+        <p id="cat-alert-status" role="status"></p>
+      </div>
+      <div id="event-choices" class="event-choices" role="group" aria-label="事件選項"></div>
+      <button id="event-continue" type="button" hidden>繼續逛</button>
+    </dialog>
+
+    <section id="result-screen" class="screen screen--result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1">本局結果</h2>
+      <p id="result-description"></p>
+      <img id="result-fall" src="./assets/images/ama-fall.webp" alt="歐告回頭看向跌倒的阿嬤" hidden>
+      <dl class="result-stats">
+        <div>
+          <dt>難度</dt>
+          <dd id="result-difficulty">—</dd>
+        </div>
+        <div>
+          <dt>本局分數</dt>
+          <dd id="result-score">0</dd>
+        </div>
+        <div>
+          <dt>個人通關最高分</dt>
+          <dd id="best-score">—</dd>
+        </div>
+      </dl>
+      <div class="result-actions">
+        <button id="retry" type="button">再逛一次</button>
+        <button id="choose-difficulty" type="button">選擇難度</button>
+      </div>
+    </section>
+
+    <button id="sound-toggle" type="button" aria-pressed="false" hidden>靜音</button>
+  </main>
+</body>
+</html>
+
